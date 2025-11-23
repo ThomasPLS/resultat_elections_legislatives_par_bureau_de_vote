@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🗳️ Analyseur Électoral</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+        }
+        
+        .left-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .right-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            min-height: 600px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        #loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #results {
+            display: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .graphique-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .graphique-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .error {
+            background: #fee;
+            border-left: 4px solid #f00;
+            padding: 15px;
+            border-radius: 8px;
+            color: #c00;
+            margin: 20px 0;
+        }
+        
+        .success {
+            background: #efe;
+            border-left: 4px solid #0c0;
+            padding: 15px;
+            border-radius: 8px;
+            color: #060;
+            margin: 20px 0;
+        }
+        
+        .candidat-tete {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .candidat-tete h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗳️ Analyseur de Données Électorales</h1>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="section">
+                    <h2>📂 Charger le fichier</h2>
+                    <div class="form-group">
+                        <label for="fichier">Fichier Excel (.xlsx, .xls)</label>
+                        <input type="file" id="fichier" accept=".xlsx,.xls" required>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>🔍 Rechercher</h2>
+                    <form id="searchForm">
+                        <div class="form-group">
+                            <label for="code_postal">Code postal (département)</label>
+                            <input type="text" id="code_postal" placeholder="Ex: 91940" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="commune">Nom de la commune</label>
+                            <input type="text" id="commune" placeholder="Ex: Les Ulis" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bureau">Numéro du bureau de vote</label>
+                            <input type="text" id="bureau" placeholder="Ex: 14" required>
+                        </div>
+                        
+                        <button type="submit" class="btn" id="btnAnalyser">
+                            🔍 Rechercher et Analyser
+                        </button>
+                    </form>
+                </div>
+                
+                <div id="message"></div>
+            </div>
+            
+            <div class="right-panel">
+                <div id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyse en cours...</p>
+                </div>
+                
+                <div id="welcome" style="text-align: center; padding: 100px 20px; color: #999;">
+                    <h2 style="font-size: 2em; margin-bottom: 20px;">👈 Commencez ici</h2>
+                    <p style="font-size: 1.2em;">Recherchez un bureau de vote avec le code postal, la commune et le numéro de bureau</p>
+                </div>
+                
+                <div id="results">
+                    <h2 style="color: #667eea; margin-bottom: 20px;">📊 Résultats</h2>
+                    
+                    <div class="stats-grid" id="statsGrid"></div>
+                    
+                    <div class="candidat-tete" id="candidatTete"></div>
+                    
+                    <div class="graphique-container">
+                        <img id="graphique" src="" alt="Graphique des résultats">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const codePostal = document.getElementById('code_postal').value;
+            const commune = document.getElementById('commune').value;
+            const bureau = document.getElementById('bureau').value;
+            
+            // Afficher le loading
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('btnAnalyser').disabled = true;
+            
+            try {
+                const response = await fetch('/analyser', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        code_postal: codePostal,
+                        commune: commune,
+                        bureau: bureau
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('welcome').style.display = 'block';
+                } else {
+                    showMessage('✓ Analyse terminée avec succès !', 'success');
+                    displayResults(data);
+                }
+            } catch (error) {
+                showMessage('Erreur: ' + error.message, 'error');
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('welcome').style.display = 'block';
+            } finally {
+                document.getElementById('btnAnalyser').disabled = false;
+            }
+        });
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = type;
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        function displayResults(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            // Stats
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-box">
+                    <div class="stat-label">Commune</div>
+                    <div class="stat-value">${data.data.nom_commune}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Bureau de vote</div>
+                    <div class="stat-value">N°${data.data.code_bv}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Inscrits</div>
+                    <div class="stat-value">${data.data.inscrits}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Votants</div>
+                    <div class="stat-value">${data.data.votants} (${data.data.pct_votants})</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Abstentions</div>
+                    <div class="stat-value">${data.data.abstentions} (${data.data.pct_abstentions})</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Exprimés</div>
+                    <div class="stat-value">${data.data.exprimes} (${data.data.pct_exprimes_votants})</div>
+                </div>
+            `;
+            
+            // Candidat en tête
+            const candidatTete = data.candidats[0];
+            document.getElementById('candidatTete').innerHTML = `
+                <h3>🏆 Candidat en tête</h3>
+                <p style="font-size: 1.2em; margin: 10px 0;">
+                    ${candidatTete.nuance} - ${candidatTete.nom} ${candidatTete.prenom}
+                </p>
+                <p style="font-size: 2em; font-weight: bold;">
+                    ${candidatTete.pct.toFixed(2)}%
+                </p>
+                ${candidatTete.elu ? '<p style="font-size: 1.5em; margin-top: 10px;">✓ ÉLU</p>' : ''}
+            `;
+            
+            // Graphique
+            document.getElementById('graphique').src = 'data:image/png;base64,' + data.graphique;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 7.6.4.1 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="00:00:00"/>
+	<style type="text/css">
+		@page { size: 8.27in 11.69in; margin: 0.79in }
+		p { line-height: 115%; margin-bottom: 0.1in; background: transparent }
+		pre { background: transparent }
+		pre.western { font-family: "Liberation Mono", monospace; font-size: 10pt }
+		pre.cjk { font-family: "NSimSun", monospace; font-size: 10pt }
+		pre.ctl { font-family: "Liberation Mono", monospace; font-size: 10pt }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre class="western">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;🗳️ Analyseur Électoral&lt;/title&gt;
+    &lt;style&gt;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+        }
+        
+        .left-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .right-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            min-height: 600px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type=&quot;text&quot;], input[type=&quot;file&quot;] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type=&quot;text&quot;]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        #loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #results {
+            display: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .graphique-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .graphique-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .error {
+            background: #fee;
+            border-left: 4px solid #f00;
+            padding: 15px;
+            border-radius: 8px;
+            color: #c00;
+            margin: 20px 0;
+        }
+        
+        .success {
+            background: #efe;
+            border-left: 4px solid #0c0;
+            padding: 15px;
+            border-radius: 8px;
+            color: #060;
+            margin: 20px 0;
+        }
+        
+        .candidat-tete {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .candidat-tete h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class=&quot;container&quot;&gt;
+        &lt;h1&gt;🗳️ Analyseur de Données Électorales&lt;/h1&gt;
+        
+        &lt;div class=&quot;main-content&quot;&gt;
+            &lt;div class=&quot;left-panel&quot;&gt;
+                &lt;div class=&quot;section&quot;&gt;
+                    &lt;h2&gt;📂 Charger le fichier&lt;/h2&gt;
+                    &lt;div class=&quot;form-group&quot;&gt;
+                        &lt;label for=&quot;fichier&quot;&gt;Fichier Excel (.xlsx, .xls)&lt;/label&gt;
+                        &lt;input type=&quot;file&quot; id=&quot;fichier&quot; accept=&quot;.xlsx,.xls&quot; required&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div class=&quot;section&quot;&gt;
+                    &lt;h2&gt;🔍 Rechercher&lt;/h2&gt;
+                    &lt;form id=&quot;searchForm&quot;&gt;
+                        &lt;div class=&quot;form-group&quot;&gt;
+                            &lt;label for=&quot;code_postal&quot;&gt;Code postal (département)&lt;/label&gt;
+                            &lt;input type=&quot;text&quot; id=&quot;code_postal&quot; placeholder=&quot;Ex: 91940&quot; required&gt;
+                        &lt;/div&gt;
+                        
+                        &lt;div class=&quot;form-group&quot;&gt;
+                            &lt;label for=&quot;commune&quot;&gt;Nom de la commune&lt;/label&gt;
+                            &lt;input type=&quot;text&quot; id=&quot;commune&quot; placeholder=&quot;Ex: Les Ulis&quot; required&gt;
+                        &lt;/div&gt;
+                        
+                        &lt;div class=&quot;form-group&quot;&gt;
+                            &lt;label for=&quot;bureau&quot;&gt;Numéro du bureau de vote&lt;/label&gt;
+                            &lt;input type=&quot;text&quot; id=&quot;bureau&quot; placeholder=&quot;Ex: 14&quot; required&gt;
+                        &lt;/div&gt;
+                        
+                        &lt;button type=&quot;submit&quot; class=&quot;btn&quot; id=&quot;btnAnalyser&quot;&gt;
+                            🔍 Rechercher et Analyser
+                        &lt;/button&gt;
+                    &lt;/form&gt;
+                &lt;/div&gt;
+                
+                &lt;div id=&quot;message&quot;&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div class=&quot;right-panel&quot;&gt;
+                &lt;div id=&quot;loading&quot;&gt;
+                    &lt;div class=&quot;spinner&quot;&gt;&lt;/div&gt;
+                    &lt;p&gt;Analyse en cours...&lt;/p&gt;
+                &lt;/div&gt;
+                
+                &lt;div id=&quot;welcome&quot; style=&quot;text-align: center; padding: 100px 20px; color: #999;&quot;&gt;
+                    &lt;h2 style=&quot;font-size: 2em; margin-bottom: 20px;&quot;&gt;👈 Commencez ici&lt;/h2&gt;
+                    &lt;p style=&quot;font-size: 1.2em;&quot;&gt;Recherchez un bureau de vote avec le code postal, la commune et le numéro de bureau&lt;/p&gt;
+                &lt;/div&gt;
+                
+                &lt;div id=&quot;results&quot;&gt;
+                    &lt;h2 style=&quot;color: #667eea; margin-bottom: 20px;&quot;&gt;📊 Résultats&lt;/h2&gt;
+                    
+                    &lt;div class=&quot;stats-grid&quot; id=&quot;statsGrid&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;candidat-tete&quot; id=&quot;candidatTete&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;graphique-container&quot;&gt;
+                        &lt;img id=&quot;graphique&quot; src=&quot;&quot; alt=&quot;Graphique des résultats&quot;&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;script&gt;
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const codePostal = document.getElementById('code_postal').value;
+            const commune = document.getElementById('commune').value;
+            const bureau = document.getElementById('bureau').value;
+            
+            // Afficher le loading
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('btnAnalyser').disabled = true;
+            
+            try {
+                const response = await fetch('/analyser', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        code_postal: codePostal,
+                        commune: commune,
+                        bureau: bureau
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('welcome').style.display = 'block';
+                } else {
+                    showMessage('✓ Analyse terminée avec succès !', 'success');
+                    displayResults(data);
+                }
+            } catch (error) {
+                showMessage('Erreur: ' + error.message, 'error');
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('welcome').style.display = 'block';
+            } finally {
+                document.getElementById('btnAnalyser').disabled = false;
+            }
+        });
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = type;
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() =&gt; {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        function displayResults(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            // Stats
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;div class=&quot;stat-label&quot;&gt;Commune&lt;/div&gt;
+                    &lt;div class=&quot;stat-value&quot;&gt;${data.data.nom_commune}&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;div class=&quot;stat-label&quot;&gt;Bureau de vote&lt;/div&gt;
+                    &lt;div class=&quot;stat-value&quot;&gt;N°${data.data.code_bv}&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;div class=&quot;stat-label&quot;&gt;Inscrits&lt;/div&gt;
+                    &lt;div class=&quot;stat-value&quot;&gt;${data.data.inscrits}&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;div class=&quot;stat-label&quot;&gt;Votants&lt;/div&gt;
+                    &lt;div class=&quot;stat-value&quot;&gt;${data.data.votants} (${data.data.pct_votants})&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;div class=&quot;stat-label&quot;&gt;Abstentions&lt;/div&gt;
+                    &lt;div class=&quot;stat-value&quot;&gt;${data.data.abstentions} (${data.data.pct_abstentions})&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;div class=&quot;stat-label&quot;&gt;Exprimés&lt;/div&gt;
+                    &lt;div class=&quot;stat-value&quot;&gt;${data.data.exprimes} (${data.data.pct_exprimes_votants})&lt;/div&gt;
+                &lt;/div&gt;
+            `;
+            
+            // Candidat en tête
+            const candidatTete = data.candidats[0];
+            document.getElementById('candidatTete').innerHTML = `
+                &lt;h3&gt;🏆 Candidat en tête&lt;/h3&gt;
+                &lt;p style=&quot;font-size: 1.2em; margin: 10px 0;&quot;&gt;
+                    ${candidatTete.nuance} - ${candidatTete.nom} ${candidatTete.prenom}
+                &lt;/p&gt;
+                &lt;p style=&quot;font-size: 2em; font-weight: bold;&quot;&gt;
+                    ${candidatTete.pct.toFixed(2)}%
+                &lt;/p&gt;
+                ${candidatTete.elu ? '&lt;p style=&quot;font-size: 1.5em; margin-top: 10px;&quot;&gt;✓ ÉLU&lt;/p&gt;' : ''}
+            `;
+            
+            // Graphique
+            document.getElementById('graphique').src = 'data:image/png;base64,' + data.graphique;
+        }
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</body>
+</html>
